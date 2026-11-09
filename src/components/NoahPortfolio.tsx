@@ -29,7 +29,7 @@ const experienceData = [
     height: 160,
     left: "calc(0% + 0px)",
     width: "calc(50% - 3px)",
-    logo: "/sequence/frame_000.png"
+    badge: "DN"
   },
   {
     id: 2,
@@ -56,7 +56,7 @@ const experienceData = [
     height: 160,
     left: "calc(50% + 3px)",
     width: "calc(50% - 3px)",
-    logo: "/sequence/frame_040.png"
+    badge: "EX"
   },
   {
     id: 3,
@@ -80,7 +80,7 @@ const experienceData = [
     height: 190,
     left: "calc(0% + 0px)",
     width: "calc(50% - 3px)",
-    logo: "/sequence/frame_080.png"
+    badge: "RL"
   },
   {
     id: 4,
@@ -104,7 +104,7 @@ const experienceData = [
     height: 190,
     left: "calc(50% + 3px)",
     width: "calc(50% - 3px)",
-    logo: "/sequence/frame_100.png"
+    badge: "AC"
   },
   {
     id: 5,
@@ -129,7 +129,7 @@ const experienceData = [
     height: 170,
     left: "0",
     width: "100%",
-    logo: "/sequence/frame_119.png"
+    badge: "SG"
   }
 ];
 
@@ -502,14 +502,9 @@ export default function NoahPortfolio() {
                         tabIndex={0}
                         onKeyDown={(e) => e.key === 'Enter' && setSelectedJob(job)}
                       >
-                        <img
-                          src={job.logo}
-                          alt={job.company}
-                          className="job-logo"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
+                        <div className="job-logo flex items-center justify-center font-mono font-bold text-[10px] text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
+                          {job.badge}
+                        </div>
                         <div className="job-body mt-2">
                           <h3 className="job-role">{job.role}</h3>
                           <div className="job-co">{job.company}</div>
@@ -539,14 +534,9 @@ export default function NoahPortfolio() {
                       {/* Modal Body */}
                       <div className="job-modal-body">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={selectedJob.logo}
-                            alt={selectedJob.company}
-                            className="job-modal-logo"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
+                          <div className="job-modal-logo flex items-center justify-center font-mono font-bold text-sm text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
+                            {selectedJob.badge}
+                          </div>
                           <div>
                             <h3 className="job-modal-title">{selectedJob.role}</h3>
                             <div className="job-modal-meta font-mono tracking-widest text-[#999] dark:text-[#555] text-xs">
