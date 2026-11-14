@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "saran-dev",
-  description: "A high-end personal portfolio website.",
+  title: "Saran M — Portfolio",
+  description: "AI Engineer & Full-Stack Developer portfolio showcasing projects, experience, and achievements.",
 };
 
 export default function RootLayout({
@@ -16,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className}>
+    <html lang="en" className="light" suppressHydrationWarning>
+      <body className="antialiased">
         <ThemeProvider>
           {children}
         </ThemeProvider>

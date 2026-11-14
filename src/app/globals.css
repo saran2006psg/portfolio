@@ -219,15 +219,15 @@
    ========================================================================== */
 
 .site {
-  --bg: #f4f4f7;
+  --bg: #f8f8fa;
   --card: #ffffff;
-  --card-2: #f0f0f4;
-  --card-3: #e8e8ed;
-  --border: rgba(0, 0, 0, 0.08);
-  --border-mid: rgba(0, 0, 0, 0.14);
-  --text: #0f172a;
-  --text-2: #475569;
-  --text-3: #94a3b8;
+  --card-2: #f2f2f6;
+  --card-3: #e8e8ee;
+  --border: rgba(0, 0, 0, 0.07);
+  --border-mid: rgba(0, 0, 0, 0.12);
+  --text: #111827;
+  --text-2: #4b5563;
+  --text-3: #9ca3af;
   --scrollbar: #d1d5db;
   --col-w: 480px;
   --gap: 16px;
@@ -406,7 +406,13 @@
   background: var(--card);
   border-radius: var(--r);
   border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 10px 25px -5px rgba(0, 0, 0, 0.04);
   overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dark .card {
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 10px 30px -10px rgba(0, 0, 0, 0.6);
 }
 
 .col-outer {

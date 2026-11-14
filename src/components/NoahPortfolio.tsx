@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from './ThemeProvider';
 
@@ -262,6 +262,21 @@ export default function NoahPortfolio() {
     }, 280);
   };
 
+  // Keyboard navigation for columns and modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        scrollColumns('left');
+      } else if (e.key === 'ArrowRight') {
+        scrollColumns('right');
+      } else if (e.key === 'Escape' && selectedJob) {
+        closeJobModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedJob]);
+
   // Navigate between jobs inside modal
   const handleModalNav = (direction: 'prev' | 'next') => {
     if (!selectedJob) return;
@@ -276,12 +291,34 @@ export default function NoahPortfolio() {
     <div id="portfolio-content" className="site">
       {/* Site Header */}
       <header className="site-header border-b border-black/[0.06] dark:border-white/[0.06]">
-        <h1 className="site-title font-mono uppercase tracking-widest text-[#111] dark:text-[#f0f0f0] font-semibold">
-          Saran M
-        </h1>
+        <div className="flex items-center gap-3">
+          <h1 className="site-title font-mono uppercase tracking-widest text-[#111] dark:text-[#f0f0f0] font-semibold">
+            Saran M
+          </h1>
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-mono font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Available for Opportunities</span>
+          </div>
+        </div>
 
-        {/* Navigation Arrows & Dark Mode */}
-        <div className="nav-arrows">
+        {/* Navigation Arrows & Controls */}
+        <div className="nav-arrows flex items-center gap-2">
+          <a
+            href="https://linkedin.com/in/saranpsg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-arrow !w-auto px-2.5 gap-1.5 text-xs font-mono font-medium"
+            aria-label="View Resume / Profile"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span className="hidden md:inline">Resume</span>
+          </a>
+
           <button
             className="nav-arrow"
             onClick={toggleTheme}
@@ -368,6 +405,22 @@ export default function NoahPortfolio() {
                   <p className="bio-para">
                     Currently pursuing my Bachelor&apos;s in Computer Science (AIML), my experience ranges from developing RAG pipelines and fine-tuning legal models to building secure backend services and real-time data streaming architectures. I love exploring new AI technologies and implementing them in hackathons and real-world projects.
                   </p>
+
+                  {/* Highlights Quick Metric Grid */}
+                  <div className="grid grid-cols-3 gap-2 my-4 p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] text-center">
+                    <div>
+                      <div className="text-sm font-mono font-bold text-foreground">8.59</div>
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mt-0.5">CGPA (AIML)</div>
+                    </div>
+                    <div className="border-x border-black/[0.06] dark:border-white/[0.06]">
+                      <div className="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">2x</div>
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mt-0.5">1st Prize</div>
+                    </div>
+                    <div>
+                      <div className="text-sm font-mono font-bold text-foreground">5+</div>
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mt-0.5">AI Projects</div>
+                    </div>
+                  </div>
 
                   {/* Social Buttons Row */}
                   <div className="social-row">
@@ -502,8 +555,13 @@ export default function NoahPortfolio() {
                         tabIndex={0}
                         onKeyDown={(e) => e.key === 'Enter' && setSelectedJob(job)}
                       >
-                        <div className="job-logo flex items-center justify-center font-mono font-bold text-[10px] text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
-                          {job.badge}
+                        <div className="flex items-center justify-between w-full">
+                          <div className="job-logo flex items-center justify-center font-mono font-bold text-[10px] text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
+                            {job.badge}
+                          </div>
+                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06] text-muted-foreground border border-black/[0.05] dark:border-white/[0.05]">
+                            {job.type}
+                          </span>
                         </div>
                         <div className="job-body mt-2">
                           <h3 className="job-role">{job.role}</h3>
@@ -673,15 +731,16 @@ export default function NoahPortfolio() {
                         </div>
 
                         <div className="proj-card-meta flex justify-between items-center mt-2 border-t border-black/[0.06] dark:border-white/[0.06] pt-2">
-                          <div className="flex gap-3">
+                          <div className="flex gap-2">
                             {project.githubUrl && (
                               <a
                                 href={project.githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[10.5px] font-mono font-semibold tracking-wider text-accent hover:text-black dark:hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] transition-colors border border-black/[0.06] dark:border-white/[0.06]"
                               >
-                                GITHUB
+                                <span>GITHUB</span>
+                                <span>↗</span>
                               </a>
                             )}
                             {project.liveUrl && (
@@ -689,13 +748,14 @@ export default function NoahPortfolio() {
                                 href={project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[10.5px] font-mono font-semibold tracking-wider text-emerald-500 hover:text-black dark:hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors border border-emerald-500/20"
                               >
-                                LIVE DEMO
+                                <span>LIVE DEMO</span>
+                                <span>↗</span>
                               </a>
                             )}
                             {!project.githubUrl && !project.liveUrl && (
-                              <span className="text-[10.5px] font-mono font-semibold tracking-wider text-[#999]">
+                              <span className="text-[10.5px] font-mono font-semibold text-muted-foreground px-2 py-0.5">
                                 COMPLETED
                               </span>
                             )}
