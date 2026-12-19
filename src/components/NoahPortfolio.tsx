@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { useTheme } from './ThemeProvider';
 
 // Portfolio Data
@@ -25,10 +25,6 @@ const experienceData = [
       "Pre-aggregating database schemas and streaming real-time updates via SSE/WebSockets significantly reduces query load and dashboard latency.",
       "Leveraging LLMs for natural language to SQL translation requires robust prompt engineering and exact schema mapping metadata to guarantee query safety."
     ],
-    top: 0,
-    height: 160,
-    left: "calc(0% + 0px)",
-    width: "calc(50% - 3px)",
     badge: "DN"
   },
   {
@@ -52,10 +48,6 @@ const experienceData = [
       "MLM allows the firewall to generalize threats better than classic signatures or regex rules.",
       "Deploying ML pipelines to real-time network streams requires high-throughput data processing to avoid latency issues."
     ],
-    top: 0,
-    height: 160,
-    left: "calc(50% + 3px)",
-    width: "calc(50% - 3px)",
     badge: "EX"
   },
   {
@@ -76,10 +68,6 @@ const experienceData = [
       "Handling media securely means setting fine-grained security policies on storage buckets.",
       "Creating intuitive journaling logs requires robust local storage caching and state sync."
     ],
-    top: 180,
-    height: 190,
-    left: "calc(0% + 0px)",
-    width: "calc(50% - 3px)",
     badge: "RL"
   },
   {
@@ -100,10 +88,6 @@ const experienceData = [
       "Integrating Google OAuth alongside local JWT authentication requires clean routing and token validation pipelines.",
       "Cron jobs running in the background are perfect for order lifecycle management and pending balance settlements."
     ],
-    top: 180,
-    height: 190,
-    left: "calc(50% + 3px)",
-    width: "calc(50% - 3px)",
     badge: "AC"
   },
   {
@@ -125,10 +109,6 @@ const experienceData = [
       "Low-power microcontrollers (8051) have constrained memory, requiring optimized memory usage in C code.",
       "Collaborating with non-technical users to calibrate gestures is essential for system accuracy and usability."
     ],
-    top: 390,
-    height: 170,
-    left: "0",
-    width: "100%",
     badge: "SG"
   }
 ];
@@ -210,7 +190,7 @@ const projectsData = [
     gradient: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)"
   },
   {
-    title: "Smart Sign Glove for Disabled",
+    title: "Smart Sign Glove",
     category: "Embedded Systems & IoT",
     desc: "First Prize-winning gesture recognition system combining IoT sensors (flex sensors, accelerometers, gyroscopes) with machine learning to translate sign language gestures in real-time.",
     tech: ["Arduino", "Embedded C", "8051", "Sensors", "Machine Learning"],
@@ -220,72 +200,68 @@ const projectsData = [
   }
 ];
 
+const email = 'saranpsg2006@gmail.com';
+
+function scrollColumns(container: HTMLDivElement, step: number) {
+  const [first, second] = container.querySelectorAll<HTMLElement>('.column');
+  container.scrollBy({ left: step * (second.offsetLeft - first.offsetLeft) });
+}
+
 export default function NoahPortfolio() {
   const { theme, toggleTheme } = useTheme();
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('Copy email');
+  const resetCopy = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [selectedJob, setSelectedJob] = useState<typeof experienceData[0] | null>(null);
-  const [closing, setClosing] = useState(false);
-
+  const dialog = useRef<HTMLDialogElement>(null);
   const columnsOuterRef = useRef<HTMLDivElement>(null);
-  const [activeDot, setActiveDot] = useState(0);
+  const [edges, setEdges] = useState({ start: true, end: false });
 
-  // Copy Email Function
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText('saranpsg2006@gmail.com');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  useEffect(() => () => clearTimeout(resetCopy.current), []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyStatus('Email copied');
+    } catch {
+      setCopyStatus('Select email to copy');
+    }
+    clearTimeout(resetCopy.current);
+    resetCopy.current = setTimeout(() => setCopyStatus('Copy email'), 3000);
   };
 
-  // Scroll Columns Left/Right
-  const scrollColumns = (direction: 'left' | 'right') => {
-    if (!columnsOuterRef.current) return;
-    const colW = window.innerWidth > 600 ? 496 : window.innerWidth - 32;
-    const scrollAmount = direction === 'left' ? -colW : colW;
-    columnsOuterRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  };
-
-  // Track active dot on mobile/horizontal scroll
-  const handleScroll = () => {
-    if (!columnsOuterRef.current) return;
-    const scrollLeft = columnsOuterRef.current.scrollLeft;
-    const width = columnsOuterRef.current.clientWidth;
-    const index = Math.round(scrollLeft / width);
-    setActiveDot(index);
-  };
-
-  // Job Modal Closing Animation handler
-  const closeJobModal = () => {
-    setClosing(true);
-    setTimeout(() => {
-      setSelectedJob(null);
-      setClosing(false);
-    }, 280);
-  };
-
-  // Keyboard navigation for columns and modal
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        scrollColumns('left');
-      } else if (e.key === 'ArrowRight') {
-        scrollColumns('right');
-      } else if (e.key === 'Escape' && selectedJob) {
-        closeJobModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (selectedJob) dialog.current?.showModal();
   }, [selectedJob]);
 
-  // Navigate between jobs inside modal
-  const handleModalNav = (direction: 'prev' | 'next') => {
-    if (!selectedJob) return;
-    const currentIndex = experienceData.findIndex(j => j.id === selectedJob.id);
-    const newIndex = direction === 'prev' ? currentIndex - 1 : currentIndex + 1;
-    if (newIndex >= 0 && newIndex < experienceData.length) {
-      setSelectedJob(experienceData[newIndex]);
-    }
-  };
+  useEffect(() => {
+    const container = columnsOuterRef.current!;
+    const update = () => {
+      const start = container.scrollLeft <= 1;
+      const end = container.scrollWidth - container.clientWidth - container.scrollLeft <= 1;
+      setEdges(old => old.start === start && old.end === end ? old : { start, end });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    observer.observe(container.firstElementChild!);
+    container.addEventListener('scroll', update);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      if (dialog.current?.open) {
+        setSelectedJob(job => job && (experienceData[experienceData.indexOf(job) + step] ?? job));
+      } else {
+        scrollColumns(container, step);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      observer.disconnect();
+      container.removeEventListener('scroll', update);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
     <div id="portfolio-content" className="site">
@@ -308,7 +284,7 @@ export default function NoahPortfolio() {
             target="_blank"
             rel="noopener noreferrer"
             className="nav-arrow !w-auto px-2.5 gap-1.5 text-xs font-mono font-medium"
-            aria-label="View Resume / Profile"
+            aria-label="View LinkedIn profile"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -316,13 +292,13 @@ export default function NoahPortfolio() {
               <line x1="16" y1="13" x2="8" y2="13" />
               <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
-            <span className="hidden md:inline">Resume</span>
+            <span className="hidden md:inline">LinkedIn</span>
           </a>
 
           <button
             className="nav-arrow"
             onClick={toggleTheme}
-            aria-label="Toggle dark mode"
+            aria-label="Dark mode" aria-pressed={theme === 'dark'}
           >
             {theme === 'dark' ? (
               // Sun
@@ -347,7 +323,8 @@ export default function NoahPortfolio() {
 
           <button
             className="nav-arrow"
-            onClick={() => scrollColumns('left')}
+            onClick={() => scrollColumns(columnsOuterRef.current!, -1)}
+            disabled={edges.start}
             aria-label="Previous column"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -357,7 +334,8 @@ export default function NoahPortfolio() {
 
           <button
             className="nav-arrow"
-            onClick={() => scrollColumns('right')}
+            onClick={() => scrollColumns(columnsOuterRef.current!, 1)}
+            disabled={edges.end}
             aria-label="Next column"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -367,46 +345,48 @@ export default function NoahPortfolio() {
         </div>
       </header>
 
-      {/* Columns Outer Container */}
+      <nav className="section-links" aria-label="Portfolio sections">
+        <a href="#about">About</a>
+        <a href="#career">Career</a>
+        <a href="#projects">Projects</a>
+        <a href="#awards">Awards</a>
+      </nav>
       <div
         ref={columnsOuterRef}
         className="columns-outer"
-        onScroll={handleScroll}
       >
         <div className="columns-inner">
 
           {/* COLUMN 1: About me */}
-          <div className="column">
+          <div className="column" tabIndex={-1} id="about">
             <div className="about-card card h-full">
               <div className="card-label">
-                <button className="col-tab" disabled>About me</button>
+                <h2 className="col-tab">About me</h2>
               </div>
 
               <div className="about-scroll">
                 <div className="about-body">
                   <div className="about-photo-wrap">
-                    <img
+                    <Image
                       src="/projects/saran.jpeg"
                       alt="Saran M"
+                      fill
+                      sizes="(max-width: 600px) 100vw, 480px"
                       className="about-photo"
-                      onError={(e) => {
-                        // Fallback in case of asset delay
-                        e.currentTarget.src = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80";
-                      }}
+                      preload
                     />
                   </div>
 
-                  <h2 className="bio-heading text-black dark:text-[#f0f0f0]">
-                    Hey, I&apos;m Saran. A Computer Science (AIML) Student & AI Developer.
+                  <h2 className="bio-heading">
+                    Hi, I’m Saran. I build AI tools and full-stack apps.
                   </h2>
                   <p className="bio-para">
-                    I am deeply passionate about Artificial Intelligence and Machine Learning. I specialize in building intelligent, production-grade applications that combine advanced AI models (like LLMs, SLMs, and Transformers) with robust full-stack architectures. I always love building projects and constantly exploring the frontiers of AI.
-                  </p>
-                  <p className="bio-para">
-                    Currently pursuing my Bachelor&apos;s in Computer Science (AIML), my experience ranges from developing RAG pipelines and fine-tuning legal models to building secure backend services and real-time data streaming architectures. I love exploring new AI technologies and implementing them in hackathons and real-world projects.
+                    I study computer science with a focus on AI and machine learning.
+                    My projects include a contract scanner that flags risky clauses
+                    and a glove that translates gestures into speech.
                   </p>
 
-                  {/* Highlights Quick Metric Grid */}
+                  <a className="email-link" href={`mailto:${email}`}>{email}</a>
                   <div className="grid grid-cols-3 gap-2 my-4 p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] text-center">
                     <div>
                       <div className="text-sm font-mono font-bold text-foreground">8.59</div>
@@ -452,7 +432,7 @@ export default function NoahPortfolio() {
                       onClick={handleCopyEmail}
                       className="social-btn font-mono"
                     >
-                      {copied ? "Copied Email!" : "Copy email"}
+                      <span aria-live="polite">{copyStatus}</span>
                     </button>
                   </div>
                 </div>
@@ -506,97 +486,38 @@ export default function NoahPortfolio() {
           </div>
 
           {/* COLUMN 2: Career Journey (Timeline) */}
-          <div className="column">
+          <div className="column" tabIndex={-1} id="career">
             <div className="career-card card h-full" style={{ position: 'relative' }}>
               <div className="card-label">
-                <button className="col-tab" disabled>Career Journey</button>
+                <h2 className="col-tab">Career Journey</h2>
               </div>
 
-              {/* Scrollable Timeline content */}
-              <div className={`tl-scroll ${selectedJob ? 'tl-scroll--shrunk' : ''}`}>
-                <div className="tl-inner" style={{ height: '620px' }}>
-
-                  {/* Year lines and text labels */}
-                  <div className="tl-year-line" style={{ top: '0px' }} />
-                  <div className="tl-year-line" style={{ top: '120px' }} />
-                  <div className="tl-year-line" style={{ top: '240px' }} />
-                  <div className="tl-year-line" style={{ top: '360px' }} />
-                  <div className="tl-year-line" style={{ top: '480px' }} />
-                  <div className="tl-year-line" style={{ top: '560px' }} />
-
-                  <div className="tl-years">
-                    <div className="tl-year" style={{ top: '0px' }}>2026</div>
-                    <div className="tl-year" style={{ top: '120px' }}>2025</div>
-                    <div className="tl-year" style={{ top: '360px' }}>2024</div>
-                  </div>
-
-                  {/* Vertical center timeline line */}
-                  <div className="tl-line" />
-
-                  {/* Side Project tag block */}
-                  <div className="tl-sideprojects" style={{ top: '160px', height: '220px' }}>
-                    <span className="tl-sideprojects-label">Featured Works</span>
-                  </div>
-
-                  {/* Dynamic Job Cards absolute overlay */}
-                  <div className="tl-cards">
-                    {experienceData.map((job) => (
-                      <div
-                        key={job.id}
-                        onClick={() => setSelectedJob(job)}
-                        className={`job-card ${job.id === 4 ? 'job-card--compact' : ''}`}
-                        style={{
-                          top: job.top,
-                          height: job.height,
-                          left: job.left,
-                          width: job.width
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => e.key === 'Enter' && setSelectedJob(job)}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <div className="job-logo flex items-center justify-center font-mono font-bold text-[10px] text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
-                            {job.badge}
-                          </div>
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06] text-muted-foreground border border-black/[0.05] dark:border-white/[0.05]">
-                            {job.type}
-                          </span>
-                        </div>
-                        <div className="job-body mt-2">
-                          <h3 className="job-role">{job.role}</h3>
-                          <div className="job-co">{job.company}</div>
-                          <div className="job-dates">{job.duration.split('•')[0]}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                </div>
+              <div className="projects-scroll">
+                {experienceData.map(job => (
+                  <button key={job.id} className="job-card" aria-haspopup="dialog"
+                    onClick={() => setSelectedJob(job)}>
+                    <span className="job-meta">{job.duration.split('•')[0]} · {job.type}</span>
+                    <strong>{job.company}</strong>
+                    <span>{job.role}</span>
+                    <span className="job-topic">{job.roleSubtitle} ↗</span>
+                  </button>
+                ))}
               </div>
 
-              {/* Bottom Interactive Slide-up Drawer Modal */}
-              <AnimatePresence>
+              <dialog ref={dialog} className="job-modal" aria-labelledby="job-title"
+                onClose={() => setSelectedJob(null)}
+                onClick={event => {
+                  if (event.target === event.currentTarget) dialog.current?.close();
+                }}>
                 {selectedJob && (
-                  <div className="job-modal-overlay">
-                    <motion.div
-                      className={`job-modal ${closing ? 'job-modal--closing' : ''}`}
-                      initial={{ y: "100%" }}
-                      animate={{ y: 0 }}
-                      exit={{ y: "100%" }}
-                      transition={{ type: "spring", damping: 25, stiffness: 220 }}
-                    >
-                      {/* Swipe Handle */}
-                      <div className="job-modal-handle" onClick={closeJobModal} />
-
-                      {/* Modal Body */}
-                      <div className="job-modal-body">
-                        <div className="flex items-center gap-3">
+                  <>
+                      <div className="job-modal-body" key={selectedJob.id}>
+                        <div className="flex items-center gap-3 mb-4">
                           <div className="job-modal-logo flex items-center justify-center font-mono font-bold text-sm text-foreground/80 bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08]">
                             {selectedJob.badge}
                           </div>
                           <div>
-                            <h3 className="job-modal-title">{selectedJob.role}</h3>
+                            <h3 id="job-title" className="job-modal-title">{selectedJob.role}</h3>
                             <div className="job-modal-meta font-mono tracking-widest text-[#999] dark:text-[#555] text-xs">
                               {selectedJob.company} • {selectedJob.duration}
                             </div>
@@ -653,7 +574,7 @@ export default function NoahPortfolio() {
                       <footer className="job-modal-nav border-t border-black/[0.06] dark:border-white/[0.06]">
                         <button
                           className="job-modal-nav-btn"
-                          onClick={() => handleModalNav('prev')}
+                          onClick={() => setSelectedJob(experienceData[experienceData.indexOf(selectedJob) - 1])}
                           disabled={experienceData.findIndex(j => j.id === selectedJob.id) === 0}
                           aria-label="Previous job"
                         >
@@ -662,13 +583,13 @@ export default function NoahPortfolio() {
                           </svg>
                         </button>
 
-                        <button className="job-modal-close uppercase" onClick={closeJobModal}>
+                        <button className="job-modal-close uppercase" onClick={() => dialog.current?.close()}>
                           Close
                         </button>
 
                         <button
                           className="job-modal-nav-btn"
-                          onClick={() => handleModalNav('next')}
+                          onClick={() => setSelectedJob(experienceData[experienceData.indexOf(selectedJob) + 1])}
                           disabled={experienceData.findIndex(j => j.id === selectedJob.id) === experienceData.length - 1}
                           aria-label="Next job"
                         >
@@ -677,23 +598,22 @@ export default function NoahPortfolio() {
                           </svg>
                         </button>
                       </footer>
-                    </motion.div>
-                  </div>
+                  </>
                 )}
-              </AnimatePresence>
+              </dialog>
             </div>
           </div>
 
           {/* COLUMN 3: Featured Projects */}
-          <div className="column">
+          <div className="column" tabIndex={-1} id="projects">
             <div className="col-outer card h-full">
               <div className="card-label">
-                <button className="col-tab" disabled>Featured Projects</button>
+                <h2 className="col-tab">Featured Projects</h2>
               </div>
 
               {/* Projects card grid layout */}
               <div className="projects-card-scroll">
-                <div className="flex flex-col gap-3 mt-4">
+                <div className="flex flex-col gap-3">
                   {projectsData.map((project, index) => (
                     <div
                       key={index}
@@ -702,11 +622,8 @@ export default function NoahPortfolio() {
                       {/* Premium aesthetic card mockup gradient placeholder */}
                       <div className="proj-card-media-wrap" style={{ background: project.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <div className="p-4 text-center">
-                          <span className="text-white/40 uppercase tracking-widest text-[9px] font-mono block mb-1">
+                          <span className="text-white/90 uppercase tracking-widest text-[9px] font-mono block mb-1">
                             {project.category}
-                          </span>
-                          <span className="text-white font-display font-medium text-lg leading-tight block">
-                            {project.title}
                           </span>
                         </div>
                       </div>
@@ -772,10 +689,10 @@ export default function NoahPortfolio() {
           </div>
 
           {/* COLUMN 4: Hackathons & Open Source Achievements */}
-          <div className="column">
+          <div className="column" tabIndex={-1} id="awards">
             <div className="col-outer card h-full">
               <div className="card-label">
-                <button className="col-tab" disabled>Achievements & Releases</button>
+                <h2 className="col-tab">Achievements & Releases</h2>
               </div>
 
               {/* Scrollable list matching Noah's Open Source */}
@@ -821,15 +738,6 @@ export default function NoahPortfolio() {
         </div>
       </div>
 
-      {/* Mobile Page Dots indicators */}
-      <div className="page-dots">
-        {[0, 1, 2, 3].map((idx) => (
-          <span
-            key={idx}
-            className={`page-dot ${idx === activeDot ? 'page-dot--active' : ''}`}
-          />
-        ))}
-      </div>
     </div>
   );
 }

@@ -15,6 +15,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="light" suppressHydrationWarning>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (localStorage.getItem('theme') === 'dark') {
+              document.documentElement.classList.replace('light', 'dark');
+            }
+          } catch {}
+        ` }} />
         <ThemeProvider>
           {children}
         </ThemeProvider>
